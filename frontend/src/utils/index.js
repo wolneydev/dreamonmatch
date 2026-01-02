@@ -35,3 +35,37 @@ export const debounce = (func, wait) => {
   };
 };
 
+// Mask date input (DD/MM/AAAA)
+export const maskDate = (text) => {
+  // Remove tudo que não é número
+  const numbers = text.replace(/\D/g, '');
+  
+  // Limita a 8 dígitos
+  const limitedNumbers = numbers.slice(0, 8);
+  
+  // Aplica a máscara
+  if (limitedNumbers.length <= 2) {
+    return limitedNumbers;
+  } else if (limitedNumbers.length <= 4) {
+    return `${limitedNumbers.slice(0, 2)}/${limitedNumbers.slice(2)}`;
+  } else {
+    return `${limitedNumbers.slice(0, 2)}/${limitedNumbers.slice(2, 4)}/${limitedNumbers.slice(4, 8)}`;
+  }
+};
+
+// Mask time input (HH:MM)
+export const maskTime = (text) => {
+  // Remove tudo que não é número
+  const numbers = text.replace(/\D/g, '');
+  
+  // Limita a 4 dígitos
+  const limitedNumbers = numbers.slice(0, 4);
+  
+  // Aplica a máscara
+  if (limitedNumbers.length <= 2) {
+    return limitedNumbers;
+  } else {
+    return `${limitedNumbers.slice(0, 2)}:${limitedNumbers.slice(2, 4)}`;
+  }
+};
+

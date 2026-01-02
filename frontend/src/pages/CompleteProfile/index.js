@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import CompleteProfileView from '../../views/CompleteProfile';
+import { maskDate, maskTime } from '../../utils';
 
 const CompleteProfileScreen = () => {
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthCity, setBirthCity] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const handleDateChange = (text) => {
+    const masked = maskDate(text);
+    setBirthDate(masked);
+  };
+
+  const handleTimeChange = (text) => {
+    const masked = maskTime(text);
+    setBirthTime(masked);
+  };
 
   const handleContinue = async () => {
     // Validação básica
@@ -29,8 +40,8 @@ const CompleteProfileScreen = () => {
       birthDate={birthDate}
       birthTime={birthTime}
       birthCity={birthCity}
-      onBirthDateChange={setBirthDate}
-      onBirthTimeChange={setBirthTime}
+      onBirthDateChange={handleDateChange}
+      onBirthTimeChange={handleTimeChange}
       onBirthCityChange={setBirthCity}
       onContinue={handleContinue}
       loading={loading}

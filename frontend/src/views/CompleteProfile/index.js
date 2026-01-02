@@ -60,6 +60,8 @@ const CompleteProfileView = ({
               placeholderTextColor={globalStyles.colors.placeholder}
               value={birthDate}
               onChangeText={onBirthDateChange}
+              keyboardType="numeric"
+              maxLength={10}
             />
           </View>
         </View>
@@ -79,6 +81,8 @@ const CompleteProfileView = ({
               placeholderTextColor={globalStyles.colors.placeholder}
               value={birthTime}
               onChangeText={onBirthTimeChange}
+              keyboardType="numeric"
+              maxLength={5}
             />
           </View>
         </View>
