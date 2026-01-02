@@ -45,11 +45,24 @@ npm start
 
 ## Migrations e Seeds
 
+O projeto usa Prisma para gerenciar migrations e seeds.
+
 ```bash
-# Executar migrations
+# Instalar dependências (incluindo Prisma)
+npm install
+
+# Gerar Prisma Client
+npm run prisma:generate
+
+# Criar e aplicar migrations
 npm run migrate
 
 # Executar seeds
 npm run seed
+
+# Abrir Prisma Studio (interface visual do banco)
+npm run prisma:studio
 ```
+
+Para mais detalhes sobre Prisma, consulte [prisma/README.md](prisma/README.md).
 

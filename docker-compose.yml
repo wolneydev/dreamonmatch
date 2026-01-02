@@ -12,6 +12,7 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./backend/docker/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - dreamonmatch-network
     healthcheck:
@@ -19,6 +20,19 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  mysql-setup:
+    image: mysql:8.0
+    container_name: dreamonmatch-mysql-setup
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./backend/docker/grant-permissions.sh:/grant-permissions.sh:ro
+    networks:
+      - dreamonmatch-network
+    entrypoint: ["/bin/bash", "-c", "chmod +x /grant-permissions.sh && /grant-permissions.sh || exit 1"]
+    restart: "no"
 
   backend:
     build:

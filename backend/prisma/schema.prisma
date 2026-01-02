@@ -1,0 +1,90 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  perguntas        Pergunta[]
+  respostasUsuario RespostaUsuario[]
+
+  @@map("users")
+}
+
+model Pergunta {
+  id                  Int       @id @default(autoincrement())
+  userId              Int?      @map("user_id")
+  descricao           String    @db.Text
+  sugereJustificativa Boolean   @default(false) @map("sugere_justificativa")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  respostas Resposta[]
+
+  @@map("perguntas")
+}
+
+model PerguntasSugeridas {
+  id                  Int      @id @default(autoincrement())
+  descricao           String   @db.Text
+  sugereJustificativa Boolean  @default(false) @map("sugere_justificativa")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  respostasSugeridas RespostasSugeridas[]
+
+  @@map("perguntas_sugeridas")
+}
+
+model Resposta {
+  id        Int      @id @default(autoincrement())
+  perguntaId Int    @map("pergunta_id")
+  descricao String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  pergunta         Pergunta          @relation(fields: [perguntaId], references: [id], onDelete: Cascade)
+  respostasUsuario RespostaUsuario[]
+
+  @@map("respostas")
+}
+
+model RespostasSugeridas {
+  id                  Int      @id @default(autoincrement())
+  perguntaSugeridaId  Int      @map("pergunta_sugerida_id")
+  descricao           String?  @db.Text
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  perguntaSugerida PerguntasSugeridas @relation(fields: [perguntaSugeridaId], references: [id], onDelete: Cascade)
+
+  @@map("respostas_sugeridas")
+}
+
+model RespostaUsuario {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  respostaId   Int      @map("resposta_id")
+  justificativa String? @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resposta Resposta @relation(fields: [respostaId], references: [id], onDelete: Cascade)
+
+  @@map("respostas_usuario")
+}
+
