@@ -1,46 +1,30 @@
-# Frontend Dockerfile
-FROM node:18-alpine
+FROM node:20-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Set environment variables for Expo (before installing)
-ENV EXPO_NO_DOTENV=1
-ENV CI=1
+RUN apk add --no-cache libc6-compat python3 make g++ git bash findutils
+
+# Menos barulho do npm
+ENV NPM_CONFIG_FUND=false
+ENV NPM_CONFIG_AUDIT=false
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+ENV npm_config_loglevel=warn
+
+# Variáveis do Expo
 ENV NODE_ENV=development
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm install
-
-# Copy application files
-COPY . .
-
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
-
-# Change ownership
-RUN chown -R nodejs:nodejs /app
-USER nodejs
-
-# Expose ports (Expo default ports)
-EXPOSE 19000
-EXPOSE 19001
-EXPOSE 19002
-EXPOSE 8081
-EXPOSE 19006
-
-# Start Expo development server
-# Using environment variables to configure Expo
-ENV EXPO_USE_METRO_WORKSPACE_ROOT=1
+ENV EXPO_NO_DOTENV=1
 ENV BROWSER=none
 ENV WATCHMAN_DISABLE=1
+ENV EXPO_NO_GIT_STATUS=1
+ENV FORCE_COLOR=1
+ENV TERM=xterm-256color
 
-# Start Expo without opening browser automatically
-# --web enables web support
-# CI=1 environment variable already set above prevents prompts
-CMD ["npx", "expo", "start", "--web"]
+COPY . .
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
+RUN chmod -R 777 /app && chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 19000 19001 19002 8081 19006
+
+USER root
+CMD ["/usr/local/bin/entrypoint.sh"]
